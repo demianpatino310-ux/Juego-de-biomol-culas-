@@ -9,8 +9,8 @@
       --bg-top: #0284c7;
       --bg-mid: #0369a1;
       --bg-bot: #082f49;
-      --panel: rgba(8, 47, 73, 0.82);
-      --panel-border: rgba(125, 211, 252, 0.38);
+      --panel: rgba(8, 47, 73, 0.84);
+      --panel-border: rgba(125, 211, 252, 0.4);
       --text: #f8fafc;
       --muted: #bae6fd;
       --accent: #38bdf8;
@@ -33,7 +33,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 12px 12px 40px;
+      padding: 12px 12px 44px;
       position: relative;
       overflow-x: hidden;
     }
@@ -108,7 +108,6 @@
       cursor: pointer;
     }
 
-    /* Modos */
     .mode-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -118,7 +117,7 @@
 
     .mode-btn {
       border: 2px solid rgba(186, 230, 253, 0.3);
-      background: rgba(8, 47, 73, 0.68);
+      background: rgba(8, 47, 73, 0.72);
       color: var(--muted);
       border-radius: 13px;
       padding: 10px 6px;
@@ -145,15 +144,14 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Barra de herramientas del juego */
     .game-toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      background: rgba(8, 47, 73, 0.75);
-      border: 1px solid rgba(125, 211, 252, 0.3);
+      background: rgba(8, 47, 73, 0.8);
+      border: 1px solid rgba(125, 211, 252, 0.35);
       border-radius: 14px;
       padding: 8px 12px;
       margin-bottom: 10px;
@@ -178,7 +176,6 @@
       border: 1px solid rgba(125, 211, 252, 0.45);
     }
 
-    /* Selector de biomolécula */
     .selector {
       display: flex;
       gap: 6px;
@@ -197,7 +194,7 @@
       font-size: 0.76rem;
       cursor: pointer;
       color: #082f49;
-      opacity: 0.72;
+      opacity: 0.75;
       transition: transform 0.15s, opacity 0.15s;
       text-align: center;
     }
@@ -216,14 +213,13 @@
       font-size: 0.84rem;
       color: #e0f2fe;
       margin-bottom: 11px;
-      background: rgba(8, 47, 73, 0.75);
-      border: 1px solid rgba(125, 211, 252, 0.3);
+      background: rgba(8, 47, 73, 0.8);
+      border: 1px solid rgba(125, 211, 252, 0.35);
       padding: 9px 12px;
       border-radius: 12px;
       font-weight: 600;
     }
 
-    /* Cruz Categorial 3x3 */
     .cross-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -233,15 +229,15 @@
     }
 
     .deco {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1.5px dashed rgba(186, 230, 253, 0.32);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1.5px dashed rgba(186, 230, 253, 0.35);
       border-radius: 15px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       font-size: 1.8rem;
-      color: rgba(255, 255, 255, 0.6);
+      color: rgba(255, 255, 255, 0.65);
       user-select: none;
     }
 
@@ -259,8 +255,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border: 2px dashed rgba(224, 242, 254, 0.65);
-      background: rgba(8, 47, 73, 0.8);
+      border: 2px dashed rgba(224, 242, 254, 0.7);
+      background: rgba(8, 47, 73, 0.84);
       transition: all 0.2s ease;
       cursor: pointer;
       min-height: 126px;
@@ -347,8 +343,8 @@
     }
 
     .piece {
-      background: rgba(8, 47, 73, 0.88);
-      border: 2px solid rgba(125, 211, 252, 0.35);
+      background: rgba(8, 47, 73, 0.9);
+      border: 2px solid rgba(125, 211, 252, 0.4);
       border-radius: 13px;
       padding: 10px;
       font-size: 0.76rem;
@@ -366,9 +362,8 @@
 
     .piece.used { display: none; }
 
-    /* Modo Duelo Relámpago */
     .rush-box {
-      background: rgba(8, 47, 73, 0.86);
+      background: rgba(8, 47, 73, 0.88);
       border: 1.5px solid var(--panel-border);
       border-radius: 20px;
       padding: 18px 15px;
@@ -430,9 +425,8 @@
 
     .rush-choice:hover { transform: translateY(-2px); }
 
-    /* Modo Estudio y Preguntas */
     .study-card {
-      background: rgba(8, 47, 73, 0.84);
+      background: rgba(8, 47, 73, 0.86);
       border: 1.5px solid var(--panel-border);
       border-radius: 18px;
       padding: 15px;
@@ -475,7 +469,7 @@
     .study-box p { font-size: 0.82rem; line-height: 1.36; }
 
     .quiz-card {
-      background: rgba(8, 47, 73, 0.86);
+      background: rgba(8, 47, 73, 0.88);
       border: 1.5px solid var(--panel-border);
       border-radius: 20px;
       padding: 18px 15px;
@@ -580,7 +574,6 @@
       <button class="mode-btn" data-mode="quiz">❓ Test</button>
     </div>
 
-    <!-- 1. JUEGO DE ARMAR CRUCES -->
     <section class="view active" id="view-game">
       <div class="game-toolbar">
         <span>⏱️ Tiempo: <strong id="clock">00s</strong> • 🔥 Racha: <strong id="streak">0</strong></span>
@@ -602,7 +595,6 @@
       <div class="bank" id="bank"></div>
     </section>
 
-    <!-- 2. MINIJUEGO DUELO RELÁMPAGO -->
     <section class="view" id="view-rush">
       <div class="rush-box">
         <div class="quiz-meta">
@@ -618,7 +610,6 @@
       </div>
     </section>
 
-    <!-- 3. ESTUDIAR CRUCES -->
     <section class="view" id="view-study">
       <div class="instruction">
         📘 Consulta las 5 cruces categoriales completas para memorizar Enlace, Función, Clasificación y Estructura química.
@@ -626,7 +617,6 @@
       <div id="study-list"></div>
     </section>
 
-    <!-- 4. SESIÓN DE PREGUNTAS -->
     <section class="view" id="view-quiz">
       <div class="quiz-card">
         <div class="quiz-meta">
@@ -716,4 +706,10 @@
         id: "carbohidratos",
         name: "Carbohidratos",
         sub: "Glúcidos • Azúcares",
-  
+        emoji: "🍞",
+        centerColor: "#fb7185",
+        armColor: "#ffe4e6",
+        deco: ["🍯", "🍬", "🌾", "⬡"],
+        parts: {
+          enlace: "GLUCOSÍDICO: Unión covalente tipo éter que conecta un monosacárido con otro compuesto liberando agua.",
+          funcion: "Fuente principal y más rápida de energía para todo el cuerp
