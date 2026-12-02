@@ -9,8 +9,8 @@
       --bg-top: #0284c7;
       --bg-mid: #0369a1;
       --bg-bot: #082f49;
-      --panel: rgba(8, 47, 73, 0.84);
-      --panel-border: rgba(125, 211, 252, 0.4);
+      --panel: rgba(8, 47, 73, 0.85);
+      --panel-border: rgba(125, 211, 252, 0.42);
       --text: #f8fafc;
       --muted: #bae6fd;
       --accent: #38bdf8;
@@ -43,7 +43,7 @@
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(circle at 12% 18%, rgba(125, 211, 252, 0.25), transparent 36%),
+        radial-gradient(circle at 12% 18%, rgba(125, 211, 252, 0.26), transparent 36%),
         radial-gradient(circle at 88% 14%, rgba(253, 224, 71, 0.16), transparent 34%),
         radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.22), transparent 45%);
       pointer-events: none;
@@ -52,7 +52,7 @@
 
     .app {
       width: 100%;
-      max-width: 740px;
+      max-width: 760px;
       position: relative;
       z-index: 1;
     }
@@ -110,9 +110,15 @@
 
     .mode-bar {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 6px;
       margin-bottom: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .mode-bar {
+        grid-template-columns: repeat(3, 1fr);
+      }
     }
 
     .mode-btn {
@@ -122,7 +128,7 @@
       border-radius: 13px;
       padding: 10px 6px;
       font-weight: 800;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       cursor: pointer;
       transition: all 0.18s ease;
       text-align: center;
@@ -150,7 +156,7 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      background: rgba(8, 47, 73, 0.8);
+      background: rgba(8, 47, 73, 0.82);
       border: 1px solid rgba(125, 211, 252, 0.35);
       border-radius: 14px;
       padding: 8px 12px;
@@ -213,7 +219,7 @@
       font-size: 0.84rem;
       color: #e0f2fe;
       margin-bottom: 11px;
-      background: rgba(8, 47, 73, 0.8);
+      background: rgba(8, 47, 73, 0.82);
       border: 1px solid rgba(125, 211, 252, 0.35);
       padding: 9px 12px;
       border-radius: 12px;
@@ -362,12 +368,36 @@
 
     .piece.used { display: none; }
 
-    .rush-box {
+    .rush-box, .guide-box, .quiz-card {
       background: rgba(8, 47, 73, 0.88);
       border: 1.5px solid var(--panel-border);
       border-radius: 20px;
       padding: 18px 15px;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+      margin-bottom: 12px;
+    }
+
+    .guide-box h3 {
+      font-size: 0.98rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.86rem;
+      line-height: 1.4;
+      color: #f1f5f9;
+    }
+
+    .guide-list li {
+      background: rgba(2, 13, 28, 0.35);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 9px 11px;
     }
 
     .timer-track {
@@ -468,13 +498,6 @@
 
     .study-box p { font-size: 0.82rem; line-height: 1.36; }
 
-    .quiz-card {
-      background: rgba(8, 47, 73, 0.88);
-      border: 1.5px solid var(--panel-border);
-      border-radius: 20px;
-      padding: 18px 15px;
-    }
-
     .quiz-meta {
       display: flex;
       justify-content: space-between;
@@ -572,6 +595,7 @@
       <button class="mode-btn" data-mode="rush">⚡ Duelo</button>
       <button class="mode-btn" data-mode="study">📘 Estudiar</button>
       <button class="mode-btn" data-mode="quiz">❓ Test</button>
+      <button class="mode-btn" data-mode="rules">📖 Reglas</button>
     </div>
 
     <section class="view active" id="view-game">
@@ -586,7 +610,7 @@
       <div class="selector" id="tabs"></div>
 
       <div class="instruction" id="hint">
-        Selecciona una tarjeta de abajo y toca su casilla correcta en la cruz.
+        Selecciona una tarjeta de abajo y toca su casilla correcta en la cruz. ¿Dudas? Abre 📖 Reglas.
       </div>
 
       <div class="cross-grid" id="grid"></div>
@@ -627,6 +651,19 @@
         <div class="options" id="q-options"></div>
         <div class="feedback" id="q-feedback"></div>
         <button class="btn" id="q-next" style="display:none;">Siguiente pregunta ➡️</button>
+      </div>
+    </section>
+
+    <section class="view" id="view-rules">
+      <div class="guide-box">
+        <h3>📖 Instrucciones y cómo jugar</h3>
+        <ul class="guide-list">
+          <li><strong>🧩 Cruces categoriales:</strong> Elige una biomolécula arriba, toca una tarjeta de abajo y luego toca su casilla correspondiente en la cruz (<strong>Enlace</strong>, <strong>Función</strong>, <strong>Clasificación</strong> o <strong>Estructura química</strong>).</li>
+          <li><strong>⚡ Duelo relámpago:</strong> Lee la pista antes de que se acabe la barra de tiempo y toca la biomolécula correcta para acumular combos.</li>
+          <li><strong>📘 Estudiar:</strong> Revisa las 5 cruces categoriales completas con sus cuatro ramas antes de jugar o hacer el test.</li>
+          <li><strong>❓ Test:</strong> Responde 8 preguntas de opción múltiple con explicación inmediata al elegir.</li>
+          <li><strong>❤️ Vidas, ⭐ puntos y 💡 pistas:</strong> Cada acierto suma puntos y racha; equivocarte en Cruces cuesta 1 vida (3 en total). Usa <strong>💡 Pista</strong> si necesitas ayuda (-25 puntos) y <strong>🔊</strong> para activar o silenciar el sonido.</li>
+        </ul>
       </div>
     </section>
   </div>
@@ -698,21 +735,6 @@
         parts: {
           enlace: "COVALENTE POLAR: Dos átomos comparten electrones de manera desigual por diferencia de electronegatividad.",
           funcion: "Regula la temperatura corporal y es el solvente universal que disuelve y transporta sustancias.",
-          clasificacion: "Molécula inorgánica primordial; se clasifica en intracelular/extracelular y libre o ligada.",
-          estructura: "H₂O: Compuesta químicamente por dos átomos de hidrógeno y uno de oxígeno."
-        }
-      },
-      {
-        id: "carbohidratos",
-        name: "Carbohidratos",
-        sub: "Glúcidos • Azúcares",
-        emoji: "🍞",
-        centerColor: "#fb7185",
-        armColor: "#ffe4e6",
-        deco: ["🍯", "🍬", "🌾", "⬡"],
-        parts: {
-          enlace: "GLUCOSÍDICO: Unión covalente tipo éter que conecta un monosacárido con otro compuesto liberando agua.",
-          funcion: "Fuente principal y más rápida de energía para todo el cuerpo y el cerebro; forman ácidos nucleicos.",
           clasificacion: "Molécula inorgánica primordial; se clasifica en intracelular/extracelular y libre o ligada.",
           estructura: "H₂O: Compuesta químicamente por dos átomos de hidrógeno y uno de oxígeno."
         }
