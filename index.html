@@ -712,4 +712,413 @@
         deco: ["🍯", "🍬", "🌾", "⬡"],
         parts: {
           enlace: "GLUCOSÍDICO: Unión covalente tipo éter que conecta un monosacárido con otro compuesto liberando agua.",
-          funcion: "Fuente principal y más rápida de energía para todo el cuerp
+          funcion: "Fuente principal y más rápida de energía para todo el cuerpo y el cerebro; forman ácidos nucleicos.",
+          clasificacion: "Molécula inorgánica primordial; se clasifica en intracelular/extracelular y libre o ligada.",
+          estructura: "H₂O: Compuesta químicamente por dos átomos de hidrógeno y uno de oxígeno."
+        }
+      },
+      {
+        id: "carbohidratos",
+        name: "Carbohidratos",
+        sub: "Glúcidos • Azúcares",
+        emoji: "🍞",
+        centerColor: "#fb7185",
+        armColor: "#ffe4e6",
+        deco: ["🍯", "🍬", "🌾", "⬡"],
+        parts: {
+          enlace: "GLUCOSÍDICO: Unión covalente tipo éter que conecta un monosacárido con otro compuesto liberando agua.",
+          funcion: "Fuente principal y más rápida de energía para todo el cuerpo y el cerebro; forman ácidos nucleicos.",
+          clasificacion: "Monosacáridos (glucosa), Disacáridos (sacarosa, lactosa), Oligosacáridos (3-10) y Polisacáridos (almidón, celulosa).",
+          estructura: "CHON / CHO: Posee los elementos esenciales para la vida (Carbono, Hidrógeno, Oxígeno)."
+        }
+      }
+    ];
+
+    const SLOTS_META = [
+      { key: "enlace", label: "Enlace" },
+      { key: "funcion", label: "Función" },
+      { key: "clasificacion", label: "Clasificación" },
+      { key: "estructura", label: "Estructura química" }
+    ];
+
+    const QUESTIONS = [
+      { q: "¿Qué tipo de enlace une a los aminoácidos al formar una proteína?", opts: ["Enlace peptídico", "Enlace glucosídico", "Enlace fosfodiéster"], ans: 0, exp: "Los aminoácidos se unen por enlace peptídico (covalente tipo amida)." },
+      { q: "¿Qué molécula se libera al formarse un enlace glucosídico?", opts: ["Una molécula de oxígeno", "Una molécula de agua", "Un átomo de nitrógeno"], ans: 1, exp: "Al formarse el enlace glucosídico se libera una molécula de agua." },
+      { q: "¿Cuál es la diferencia clave entre lípidos saponificables y no saponificables?", opts: ["Los saponificables tienen enlaces éster y se hidrolizan; los no saponificables no", "Solo existen en plantas", "No tienen diferencia química"], ans: 0, exp: "Los saponificables (ceras y grasas) poseen enlaces éster y pueden hidrolizarse." },
+      { q: "¿Qué base nitrogenada aparece en el ARN en lugar de la timina del ADN?", opts: ["Uracilo", "Citosina", "Guanina"], ans: 0, exp: "El ARN sustituye la timina por uracilo." },
+      { q: "¿Por qué se clasifica como covalente polar el enlace de la molécula de agua?", opts: ["Porque los electrones se comparten de forma desigual por electronegatividad", "Porque no tiene hidrógeno", "Porque forma proteínas"], ans: 0, exp: "La diferencia de electronegatividad genera compartición desigual de electrones." },
+      { q: "¿Cuál es la función principal de los carbohidratos?", opts: ["Ser fuente principal y rápida de energía para el cuerpo y el cerebro", "Guardar solo información genética", "Actuar solo como aislante térmico"], ans: 0, exp: "Aportan energía rápida y participan en la formación de ácidos nucleicos." },
+      { q: "¿Qué elementos químicos se señalan en la estructura de los ácidos nucleicos?", opts: ["CHONPS", "Solo H₂O", "Carbono y calcio únicamente"], ans: 0, exp: "La cruz de ácidos nucleicos muestra CHONPS." },
+      { q: "¿Cómo se clasifican los carbohidratos según sus unidades de azúcar?", opts: ["Monosacáridos, disacáridos, oligosacáridos y polisacáridos", "Simples y conjugados", "Saponificables y no saponificables"], ans: 0, exp: "Van desde monosacáridos (1 unidad) hasta polisacáridos (cadenas largas)." }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let best = 0;
+    try { best = Number(localStorage.getItem("bioarcade_best") || 0); } catch (e) { best = 0; }
+    let lives = 3;
+    let streak = 0;
+    let seconds = 0;
+    let selectedPieceKey = null;
+    let completedSet = new Set();
+    let filledMap = {};
+    let soundOn = true;
+
+    let qIndex = 0;
+    let qCorrect = 0;
+
+    let rushCombo = 0;
+    let rushTime = 100;
+    let rushTimer = null;
+    let rushLocked = false;
+
+    document.getElementById("best").textContent = best;
+
+    function beep(freq, type, dur) {
+      if (!soundOn) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.09, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    document.getElementById("sound-btn").onclick = () => {
+      soundOn = !soundOn;
+      document.getElementById("sound-btn").textContent = soundOn ? "🔊" : "🔇";
+    };
+
+    function addScore(pts) {
+      score = Math.max(0, score + pts);
+      document.getElementById("score").textContent = score;
+      if (score > best) {
+        best = score;
+        try { localStorage.setItem("bioarcade_best", String(best)); } catch (e) {}
+        document.getElementById("best").textContent = best;
+      }
+    }
+
+    setInterval(() => {
+      seconds++;
+      const el = document.getElementById("clock");
+      if (el) el.textContent = `${seconds}s`;
+    }, 1000);
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.dataset.mode;
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        document.getElementById("view-" + mode).classList.add("active");
+        if (mode === "rush") startRushRound();
+        else clearInterval(rushTimer);
+      };
+    });
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("tabs");
+      tabsEl.innerHTML = "";
+      DATA.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (idx === currentIdx ? " active" : "") + (completedSet.has(item.id) ? " done" : "");
+        btn.style.background = item.centerColor;
+        btn.textContent = item.name;
+        btn.onclick = () => loadLevel(idx);
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function loadLevel(idx) {
+      currentIdx = idx;
+      selectedPieceKey = null;
+      filledMap = {};
+      renderTabs();
+      const item = DATA[idx];
+      const gridEl = document.getElementById("grid");
+      gridEl.innerHTML = "";
+
+      const layout = [
+        { type: "deco", icon: item.deco[0], label: "Modelo" },
+        { type: "slot", key: "enlace", label: "Enlace" },
+        { type: "deco", icon: item.deco[1], label: "Estructura" },
+        { type: "slot", key: "funcion", label: "Función" },
+        { type: "center" },
+        { type: "slot", key: "clasificacion", label: "Clasificación" },
+        { type: "deco", icon: item.deco[2], label: "Ejemplo" },
+        { type: "slot", key: "estructura", label: "Estructura química" },
+        { type: "deco", icon: item.deco[3], label: "Fórmula" }
+      ];
+
+      layout.forEach(cell => {
+        if (cell.type === "deco") {
+          const d = document.createElement("div");
+          d.className = "deco";
+          d.innerHTML = `${cell.icon}<span>${cell.label}</span>`;
+          gridEl.appendChild(d);
+        } else if (cell.type === "center") {
+          const c = document.createElement("div");
+          c.className = "center-card";
+          c.style.background = item.centerColor;
+          c.innerHTML = `
+            <div class="center-emoji">${item.emoji}</div>
+            <div class="center-title">${item.name}</div>
+            <div class="center-sub">${item.sub}</div>
+          `;
+          gridEl.appendChild(c);
+        } else {
+          const s = document.createElement("div");
+          s.className = "slot";
+          s.dataset.key = cell.key;
+          s.innerHTML = `
+            <div class="slot-title">${cell.label}</div>
+            <div class="slot-placeholder">Toca aquí</div>
+          `;
+          s.onclick = () => handleSlotClick(cell.key, s);
+          gridEl.appendChild(s);
+        }
+      });
+
+      const bankEl = document.getElementById("bank");
+      bankEl.innerHTML = "";
+      const keys = SLOTS_META.map(m => m.key).sort(() => Math.random() - 0.5);
+      keys.forEach(k => {
+        const p = document.createElement("div");
+        p.className = "piece";
+        p.dataset.key = k;
+        p.textContent = item.parts[k];
+        p.onclick = () => selectPiece(k, p);
+        bankEl.appendChild(p);
+      });
+    }
+
+    function selectPiece(key, el) {
+      if (filledMap[key]) return;
+      document.querySelectorAll(".piece").forEach(p => p.classList.remove("selected"));
+      selectedPieceKey = key;
+      el.classList.add("selected");
+      document.querySelectorAll(".slot:not(.filled)").forEach(s => s.classList.add("selected-target"));
+      beep(520, "sine", 0.08);
+    }
+
+    function handleSlotClick(slotKey, slotEl) {
+      if (filledMap[slotKey]) return;
+      if (!selectedPieceKey) {
+        document.getElementById("hint").textContent = "⚠️ Toca primero una tarjeta de abajo y luego su casilla en la cruz.";
+        return;
+      }
+      const item = DATA[currentIdx];
+      if (selectedPieceKey === slotKey) {
+        filledMap[slotKey] = true;
+        slotEl.classList.remove("selected-target");
+        slotEl.classList.add("filled");
+        slotEl.style.background = item.armColor;
+        slotEl.style.borderColor = "#ffffff";
+        const meta = SLOTS_META.find(m => m.key === slotKey);
+        slotEl.innerHTML = `
+          <div class="slot-title">${meta.label}</div>
+          <div class="slot-body">${item.parts[slotKey]}</div>
+        `;
+        const usedPiece = document.querySelector(`.piece[data-key="${selectedPieceKey}"]`);
+        if (usedPiece) usedPiece.classList.add("used");
+        selectedPieceKey = null;
+        document.querySelectorAll(".slot").forEach(s => s.classList.remove("selected-target"));
+        streak++;
+        document.getElementById("streak").textContent = streak;
+        addScore(100 + streak * 25);
+        document.getElementById("hint").textContent = "✅ ¡Correcto! Sigue completando la cruz.";
+        beep(760, "triangle", 0.15);
+
+        if (Object.keys(filledMap).length === 4) {
+          completedSet.add(item.id);
+          renderTabs();
+          setTimeout(() => showModal("🏆", `¡Cruz de ${item.name} completa!`, "Pasemos a la siguiente biomolécula."), 380);
+        }
+      } else {
+        streak = 0;
+        lives = Math.max(0, lives - 1);
+        document.getElementById("streak").textContent = streak;
+        document.getElementById("lives").textContent = lives;
+        slotEl.classList.add("shake");
+        document.getElementById("hint").textContent = "❌ No corresponde a esa rama. Perdiste 1 ❤️.";
+        beep(190, "sawtooth", 0.22);
+        setTimeout(() => slotEl.classList.remove("shake"), 360);
+        if (lives === 0) {
+          setTimeout(() => {
+            lives = 3;
+            score = 0;
+            streak = 0;
+            completedSet.clear();
+            document.getElementById("lives").textContent = lives;
+            document.getElementById("score").textContent = score;
+            document.getElementById("streak").textContent = streak;
+            showModal("💥", "¡Sin vidas!", "Empezamos una nueva partida con 3 vidas.");
+          }, 420);
+        }
+      }
+    }
+
+    document.getElementById("hint-btn").onclick = () => {
+      const missing = SLOTS_META.filter(m => !filledMap[m.key]);
+      if (!missing.length) return;
+      const pick = missing[Math.floor(Math.random() * missing.length)];
+      addScore(-25);
+      document.getElementById("hint").textContent = `💡 Pista: busca la tarjeta de "${pick.label}" para esta cruz.`;
+      beep(620, "sine", 0.1);
+    };
+
+    document.getElementById("reset-btn").onclick = () => loadLevel(currentIdx);
+
+    function showModal(emoji, title, desc) {
+      document.getElementById("modal-emoji").textContent = emoji;
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-desc").textContent = desc;
+      document.getElementById("modal").classList.add("show");
+    }
+
+    document.getElementById("next-btn").onclick = () => {
+      document.getElementById("modal").classList.remove("show");
+      loadLevel((currentIdx + 1) % DATA.length);
+    };
+
+    function startRushRound() {
+      clearInterval(rushTimer);
+      rushLocked = false;
+      rushTime = 100;
+      document.getElementById("rush-bar").style.width = "100%";
+      document.getElementById("rush-fb").classList.remove("show");
+      document.getElementById("rush-next").style.display = "none";
+
+      const item = DATA[Math.floor(Math.random() * DATA.length)];
+      const meta = SLOTS_META[Math.floor(Math.random() * SLOTS_META.length)];
+
+      document.getElementById("rush-cat").textContent = `Pista de ${meta.label}`;
+      document.getElementById("rush-clue").textContent = item.parts[meta.key];
+
+      const choicesEl = document.getElementById("rush-choices");
+      choicesEl.innerHTML = "";
+      DATA.forEach(cand => {
+        const btn = document.createElement("button");
+        btn.className = "rush-choice";
+        btn.style.background = cand.centerColor;
+        btn.textContent = `${cand.emoji} ${cand.name}`;
+        btn.onclick = () => resolveRush(cand.id === item.id, item.name);
+        choicesEl.appendChild(btn);
+      });
+
+      rushTimer = setInterval(() => {
+        if (rushLocked) return;
+        rushTime -= 2.5;
+        document.getElementById("rush-bar").style.width = `${Math.max(0, rushTime)}%`;
+        if (rushTime <= 0) {
+          resolveRush(false, item.name);
+        }
+      }, 250);
+    }
+
+    function resolveRush(ok, correctName) {
+      if (rushLocked) return;
+      rushLocked = true;
+      clearInterval(rushTimer);
+      const fb = document.getElementById("rush-fb");
+      if (ok) {
+        rushCombo++;
+        document.getElementById("rush-combo").textContent = rushCombo;
+        addScore(80 + rushCombo * 15);
+        fb.textContent = `⚡ ¡Reflejos! Era ${correctName}.`;
+        beep(820, "triangle", 0.14);
+      } else {
+        rushCombo = 0;
+        document.getElementById("rush-combo").textContent = rushCombo;
+        fb.textContent = `⏱️ La biomolécula correcta era ${correctName}.`;
+        beep(200, "sawtooth", 0.2);
+      }
+      fb.classList.add("show");
+      document.getElementById("rush-next").style.display = "block";
+    }
+
+    document.getElementById("rush-next").onclick = startRushRound;
+
+    function renderStudy() {
+      const list = document.getElementById("study-list");
+      list.innerHTML = "";
+      DATA.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "study-card";
+        card.innerHTML = `
+          <div class="study-header" style="background:${item.centerColor};">
+            <span>${item.emoji} ${item.name}</span>
+            <small>${item.sub}</small>
+          </div>
+          <div class="study-grid">
+            <div class="study-box"><strong>Enlace</strong><p>${item.parts.enlace}</p></div>
+            <div class="study-box"><strong>Función</strong><p>${item.parts.funcion}</p></div>
+            <div class="study-box"><strong>Clasificación</strong><p>${item.parts.clasificacion}</p></div>
+            <div class="study-box"><strong>Estructura química</strong><p>${item.parts.estructura}</p></div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[qIndex];
+      document.getElementById("q-counter").textContent = `Pregunta ${qIndex + 1} de ${QUESTIONS.length}`;
+      document.getElementById("q-correct").textContent = qCorrect;
+      document.getElementById("q-text").textContent = q.q;
+      const fb = document.getElementById("q-feedback");
+      fb.classList.remove("show");
+      const nextBtn = document.getElementById("q-next");
+      nextBtn.style.display = "none";
+
+      const optsEl = document.getElementById("q-options");
+      optsEl.innerHTML = "";
+      q.opts.forEach((optText, idx) => {
+        const b = document.createElement("button");
+        b.className = "opt-btn";
+        b.textContent = optText;
+        b.onclick = () => {
+          document.querySelectorAll(".opt-btn").forEach(btn => (btn.disabled = true));
+          if (idx === q.ans) {
+            b.classList.add("correct");
+            qCorrect++;
+            addScore(75);
+            document.getElementById("q-correct").textContent = qCorrect;
+            fb.textContent = "✅ ¡Correcto! " + q.exp;
+            beep(780, "triangle", 0.14);
+          } else {
+            b.classList.add("wrong");
+            document.querySelectorAll(".opt-btn")[q.ans].classList.add("correct");
+            fb.textContent = "❌ " + q.exp;
+            beep(200, "sawtooth", 0.2);
+          }
+          fb.classList.add("show");
+          nextBtn.style.display = "block";
+          nextBtn.textContent = qIndex === QUESTIONS.length - 1 ? "Reiniciar test 🔄" : "Siguiente pregunta ➡️";
+        };
+        optsEl.appendChild(b);
+      });
+    }
+
+    document.getElementById("q-next").onclick = () => {
+      qIndex = qIndex === QUESTIONS.length - 1 ? 0 : qIndex + 1;
+      if (qIndex === 0) qCorrect = 0;
+      renderQuestion();
+    };
+
+    loadLevel(0);
+    renderStudy();
+    renderQuestion();
+  </script>
+</body>
+</html>
